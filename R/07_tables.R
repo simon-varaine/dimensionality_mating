@@ -156,7 +156,7 @@ write_tex_table(
     "continuous responses: mean (SD). Below each value, the number of species with ",
     "data ($n$). The focal contrast is 2D (Terrestrial) versus 3D (Insessorial + ",
     "Aerial); Generalist and Aquatic species are shown for completeness but excluded ",
-    "from the contrast. Size dimorphism is $\\log$(male/female); plumage dichromatism ",
+    "from the contrast. Size dimorphism is $\\ln$(male/female); plumage dichromatism ",
     "is the male minus female plumage score."),
   label = "tab:descriptive",
   colspec = "lrrrrrr",

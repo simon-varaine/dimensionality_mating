@@ -227,7 +227,7 @@ uvdi <- uv_raw %>%
   filter(!is.na(key), key != "") %>% distinct(key, .keep_all = TRUE)
 cat("UV dichromatism:", nrow(uvdi), "species | with CD:", sum(!is.na(uvdi$uv_cd)), "\n")
 
-## --- 1n. Sex-role ecology (Tobias/Szekely): continuous care + broad dichro ---
+## --- 1n. Sex-role ecology (Gonzalez-Voyer et al. 2022): continuous care + broad dichro ---
 ## care_cont : relative investment of the sexes in parental care (continuous) --
 ##   a better proximal care moderator than the F-vs-P binary (more coverage/power).
 ## dichro_sr : plumage dimorphism score, near-complete coverage (~9960, all clades).

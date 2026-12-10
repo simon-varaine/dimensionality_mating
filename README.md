@@ -106,7 +106,7 @@ sources. Key columns:
 | `mating_system` | Lislevand 1–5 social mating-system score |
 | `harem`, `lek`, `polyandry` | binary contrasts derived from `mating_system` |
 | `marc_poly`, `marc_lek` | Marcondes & Douvas resource-defense-polygamy / lekking contrasts |
-| `ssd_mass`, `ssd_tarsus`, `ssd_wing`, `ssd_tail`, `ssd_bill` | log(male/female) size dimorphism |
+| `ssd_mass`, `ssd_tarsus`, `ssd_wing`, `ssd_tail`, `ssd_bill` | ln(male/female) size dimorphism |
 | `display_num` | Lislevand display-agility score (1–5) |
 | `resource` | Lislevand between-sex resource-sharing index (0–2) |
 | `dichromatism`, `male_plumage`, `female_plumage` | Dale plumage scores (male − female, and each sex) |
@@ -141,7 +141,7 @@ extract the single file named below into `data/`.
 | `Mating_systems_master_datasheet_10nov2023.xlsx` (sheet `Species_data`) | remove any ` (n)` download suffix so the name matches | Marcondes & Douvas 2024, *Evolution* |
 | `species_spur_data.csv` | Dryad | Menezes & Palaoro 2022, *Ecol. Lett.* |
 | `S1_Data.xlsx` (sheet `Data1 (BirdTree)`) | sexual-selection intensity (0–4) + sex-role reversal | Barber et al. 2024, *PLoS Biology* |
-| `SexroleEcologyFinal.xlsx` (sheet `Data`) | continuous care (`Care`) + broad plumage dimorphism (`Dichro`) | sex-role ecology dataset (reference to complete) |
+| `SexroleEcologyFinal.xlsx` (sheet `Data`) | continuous care (`Care`) + broad plumage dimorphism (`Dichro`) | Gonzalez-Voyer et al. 2022, Ecol. Lett. (sex roles in birds); `care` = mean relative investment of the sexes over 8 care components, -2 (male only) to +2 (female only) |
 | `MergedCDLatSet.xlsx` | UV-inclusive colour discriminability | Villar et al. 2025, *J. Zool.* |
 | `arx078_suppl_kenny_esm_tables1.xlsx` (sheet `Kenny_TableS1_ESM`) | allopreening, parental cooperation | Kenny et al. 2017, *Behav. Ecol.* |
 | `GeneralDataFrame.csv` | care mode (exploratory only) | "Who cares?" dataset, Dryad |

@@ -15,6 +15,7 @@
 ##   thick bar  = 90% CI  (excludes 0 <=> one-sided p < 0.05)
 ##   thin bar   = 95% CI  (excludes 0 <=> two-sided p < 0.05)
 ##   colour     = sign relative to the a priori prediction
+##   fill       = filled if significant (p1 < 0.05; p2 for no prediction), else open
 ##   right text = N species | % of trees with the sign of the pooled estimate
 ##   continuous responses in SD units of the response (= PGLS on z-scored
 ##   trait); binary responses in log-odds.
@@ -25,11 +26,17 @@ mr <- model_results
 
 ## --- palette: Okabe-Ito (CVD-safe), doubled by shape --------------------------
 agree_levels <- c("predicted", "opposite", "none")
-agree_labels <- c(predicted = "as predicted",
-                  opposite  = "opposite to prediction",
+agree_labels <- c(predicted = "direction as predicted",
+                  opposite  = "direction opposite to prediction",
                   none      = "no directional prediction")
 agree_cols   <- c(predicted = "#0072B2", opposite = "#D55E00", none = "#6E6E6E")
-agree_shapes <- c(predicted = 16, opposite = 18, none = 15)
+agree_shapes <- c(predicted = 21, opposite = 23, none = 22)   # fillable
+## filled symbol = significant (one-sided p < 0.05 in the predicted direction,
+## i.e. thick 90% bar excludes 0; two-sided p < 0.05 when no prediction);
+## open symbol = not significant
+## label of the filled symbol; set per figure (two-tailed for intensity only
+## where intensity is plotted)
+sig_lab_sig <- "one-tailed p < 0.05"
 
 ## --- summary rows for a set of results -----------------------------------------
 ## spec: rows of specA / specB2; res: named list of run_pgls() results.
@@ -43,6 +50,8 @@ fig_rows <- function(spec, res, std = TRUE) {
     r$row_label <- if (spec$label[i] %in% dup || spec$block[i] == "ss")
       paste0(spec$label[i], " (", short, ")") else spec$label[i]
     r$block <- spec$block[i]
+    p_sig   <- if (spec$direction[i] == "none") r$p_two else r$p_one
+    r$sig   <- isTRUE(p_sig < 0.05)
     r
   })
   df <- bind_rows(out)
@@ -59,17 +68,36 @@ forest_panel <- function(df, title, xlab = NULL, xlim, header = TRUE) {
   df$row_label <- factor(df$row_label, levels = rev(unique(df$row_label)))
   df$agrees    <- factor(df$agrees, levels = agree_levels)
   ny <- nlevels(df$row_label)
+  sig_levels <- c(sig_lab_sig, "not significant")
+  sig_fill   <- setNames(c("grey30", "white"), sig_levels)
   forest <- ggplot(df, aes(y = row_label, colour = agrees, shape = agrees)) +
     geom_vline(xintercept = 0, linetype = "dashed", colour = "grey55", linewidth = 0.35) +
     geom_linerange(aes(xmin = lo95, xmax = hi95), linewidth = 0.45,
                    show.legend = FALSE) +
     geom_linerange(aes(xmin = lo90, xmax = hi90), linewidth = 1.5,
                    show.legend = FALSE) +
-    geom_point(aes(x = est), size = 2.3, show.legend = TRUE) +
+    ## invisible layer that only draws the filled/open legend
+    geom_point(data = data.frame(sig_lab = factor(sig_levels, levels = sig_levels),
+                                 row_label = df$row_label[1]),
+               aes(x = NA_real_, y = row_label, fill = sig_lab),
+               inherit.aes = FALSE, shape = 21, colour = "grey30", size = 0,
+               na.rm = TRUE) +
+    geom_point(aes(x = est, fill = I(ifelse(sig, agree_cols[as.character(agrees)],
+                                            "white"))),
+               size = 2.3, stroke = 0.8, show.legend = TRUE) +
+    scale_fill_manual(values = sig_fill,
+                      limits = sig_levels, drop = FALSE, name = NULL,
+                      guide = guide_legend(order = 2,
+                                           override.aes = list(shape = 21, size = 2.3, stroke = 0.8,
+                                                               colour = "grey30",
+                                                               fill = c("grey30", "white")))) +
     scale_colour_manual(values = agree_cols, labels = agree_labels,
                         drop = FALSE, name = NULL) +
     scale_shape_manual(values = agree_shapes, labels = agree_labels,
                        drop = FALSE, name = NULL) +
+    guides(colour = guide_legend(order = 1,
+                                 override.aes = list(fill = unname(agree_cols))),
+           shape  = guide_legend(order = 1)) +
     scale_x_continuous(breaks = scales::breaks_pretty(5)) +
     coord_cartesian(xlim = xlim, ylim = c(0.5, ny + 0.5), expand = FALSE) +
     labs(title = title, x = xlab, y = NULL) +
@@ -112,16 +140,22 @@ x_range <- function(...) {
 stack_panels <- function(panels, nrows) {
   cells <- unlist(lapply(panels, function(p) list(p$forest, p$strip)),
                   recursive = FALSE)
+  ## the collected legend is centred on the panel area (not on the labels), so
+  ## its text is kept small enough for the widest row to fit
   patchwork::wrap_plots(cells, ncol = 2, widths = c(1, 0.24),
                         heights = nrows + 1.4, guides = "collect") &
     theme(legend.position = "bottom",
-          legend.text = element_text(size = 8),
+          legend.box = "vertical",
+          legend.spacing.y = unit(1, "pt"),
+          legend.key.width = unit(10, "pt"),
+          legend.text = element_text(size = 7, margin = margin(l = 1, r = 4)),
           legend.title = element_text(size = 8, face = "bold"),
           legend.margin = margin(0, 0, 0, 0),
           legend.key.spacing.x = unit(2, "pt"))
 }
 
 save_fig <- function(g, name, width, height) {
+  height <- height + 0.2   # room for the two-row legend
   ggsave(file.path(dir_fig, paste0(name, ".pdf")), g, width = width, height = height)
   ggsave(file.path(dir_fig, paste0(name, ".png")), g, width = width, height = height,
          dpi = 200, bg = "white")
@@ -137,15 +171,23 @@ write_fig_tex <- function(name, caption, label, width = "0.95\\textwidth") {
   writeLines(tex, file.path(dir_fig, paste0(name, ".tex")))
 }
 
-bar_legend <- paste0(
+## nondir = TRUE when the figure contains a response without a directional
+## prediction (intensity)
+bar_legend_txt <- function(nondir = TRUE) paste0(
   "Points are Rubin-pooled estimates across 100 phylogenies (combining within- and ",
   "between-tree variance); thick bars are 90\\% and thin bars 95\\% confidence ",
   "intervals. Because predictions are directional, a thick bar excluding zero ",
-  "corresponds to a one-sided $p < 0.05$ (for intensity, which has no directional ",
-  "prediction, only the 95\\% interval is relevant). Colour and symbol indicate whether ",
-  "the estimate lies in the predicted direction. Right-hand columns: number of ",
+  "corresponds to a one-sided $p < 0.05$",
+  if (nondir) paste0(" (for intensity, which has no directional prediction, only ",
+                     "the 95\\% interval is relevant)") else "",
+  ". Colour and symbol shape indicate whether ",
+  "the estimate lies in the predicted direction; filled symbols mark significant ",
+  "effects (one-sided $p < 0.05$",
+  if (nondir) ", or two-sided $p < 0.05$ without a directional prediction" else "",
+  ") and open symbols non-significant ones. Right-hand columns: number of ",
   "species and percentage of trees in which the estimate has the same sign as the ",
   "pooled estimate.")
+bar_legend <- bar_legend_txt(TRUE)
 
 ################################################################################
 ## FIGURE 1: Block A main effects ----------------------------------------------
@@ -181,6 +223,7 @@ block_a_figure <- function(res) {
   list(plot = stack_panels(panels, nrows), n = sum(nrows), n_panels = length(panels))
 }
 
+sig_lab_sig <- "one-tailed p < 0.05 (two-tailed for intensity)"
 f1 <- block_a_figure(mr$resA)
 save_fig(f1$plot, "fig1_main_effects", width = 6.8,
          height = 0.3 + 0.35 * f1$n_panels + 0.27 * f1$n)
@@ -197,7 +240,8 @@ write_fig_tex(
     "panels b--d share a common scale. ", bar_legend,
     " Bony spurs, which show near-complete separation between 2D and 3D, are ",
     "reported in ",
-    "Table~\\ref{tab:descriptive} and Table~\\ref{tab:mainfull}."),
+    "Table~\\ref{tab:descriptive} and Table~\\ref{tab:mainfull}. Plumage scores ",
+    "from \\citet{dale2015effects} cover passerines only."),
   "fig:effects")
 
 ################################################################################
@@ -215,8 +259,7 @@ write_fig_tex(
   paste0(
     "\\textbf{Main effects of a three-dimensional lifestyle within Passeriformes.} ",
     "Same models and conventions as Fig.~\\ref{fig:effects}, restricted to the one ",
-    "order large enough for a within-clade test. Mating-system contrasts that are ",
-    "not estimable within Passeriformes ((quasi-)complete separation) are omitted. ",
+    "order large enough for a within-clade test. ",
     bar_legend),
   "fig:passeriformes")
 
@@ -225,6 +268,7 @@ write_fig_tex(
 ################################################################################
 cat("\n=== Figure S2 (care interaction) ===\n")
 
+sig_lab_sig <- "one-tailed p < 0.05"
 spB <- mr$specB2 %>% filter(type == "gaussian")
 b2_con <- fig_rows(spB %>% filter(block == "contest"), mr$resB2)
 b2_cho <- fig_rows(spB %>% filter(block == "choice"),  mr$resB2)
@@ -246,7 +290,7 @@ write_fig_tex(
     "(care: relative care investment of the sexes, $z$-scored; positive = ",
     "female-biased). Under the channel-switch hypothesis, female-biased care should ",
     "strengthen the 3D reduction of contest traits (negative interaction, a) and the ",
-    "3D increase of choice traits (positive interaction, b). ", bar_legend,
+    "3D increase of choice traits (positive interaction, b). ", bar_legend_txt(FALSE),
     " Allopreening (binary) is reported in Table~\\ref{tab:care}."),
   "fig:care")
 
