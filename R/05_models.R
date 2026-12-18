@@ -34,7 +34,7 @@ specA <- tibble::tribble(
   "rdp_marc",   "ss",      "rdp",            "binary",   "negative", "avo_base", "marcondes", FALSE,      TRUE,    "Resource-defence polygamy vs monogamy",
   "poly_barb",  "ss",      "barber_poly",    "binary",   "negative", "avo_base", "barber",    FALSE,      TRUE,    "Strong polygamy vs monogamy",
   "lek_marc",   "ss",      "lek_m",          "binary",   "positive", "avo_base", "marcondes", FALSE,      TRUE,    "Lek vs monogamy",
-  "lek_barb",   "ss",      "barber_lek",     "binary",   "positive", "avo_base", "barber",    FALSE,      TRUE,    "Lek vs monogamy",
+  "lek_barb",   "ss",      "barber_lek",     "binary",   "positive", "avo_base", "barber",    FALSE,      TRUE,    "Lek or display-post polygamy vs monogamy",
   "lek_vs_rdp", "ss",      "lek_vs_rdp",     "binary",   "positive", "avo_base", "marcondes", FALSE,      FALSE,   "Lek vs resource-defence polygamy",
   "ssd_mass",   "contest", "ssd_mass",       "gaussian", "negative", "merged",   "lislevand", FALSE,      TRUE,    "Mass dimorphism",
   "ssd_tarsus", "contest", "ssd_tarsus",     "gaussian", "negative", "merged",   "lislevand", FALSE,      TRUE,    "Tarsus dimorphism",

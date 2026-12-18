@@ -4,6 +4,21 @@ Reproducible code for the phylogenetic comparative analyses in the manuscript
 *"Three-dimensional lifestyles are associated with reduced contest traits and
 greater male ornamentation in birds"*.
 
+## Requirements
+
+R (tested with R 4.6.0) and the following packages:
+
+```r
+install.packages(c("readr", "readxl", "data.table", "dplyr", "stringr", "janitor",
+                   "tidyr", "tibble", "rlang", "ape", "phylolm", "ggplot2",
+                   "patchwork", "scales", "here"))
+```
+
+Versions used for the published results: readr 2.2.0, readxl 1.4.5,
+data.table 1.18.4, dplyr 1.2.1, stringr 1.6.0, janitor 2.2.1, tidyr 1.3.2,
+tibble 3.3.1, rlang 1.2.0, ape 5.8.1, phylolm 2.6.5, ggplot2 4.0.3,
+patchwork 1.3.2, scales 1.4.0, here 1.0.2 (`here` is optional).
+
 ## Two ways to use this repository
 
 **Reproduce the analyses (anyone).** You need only the shared analysis dataset
