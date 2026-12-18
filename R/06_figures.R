@@ -3,9 +3,9 @@
 ## Paper-ready figures, written to output/figures/ (PDF + PNG preview), each
 ## with a ready-to-paste LaTeX figure environment (*.tex, caption included).
 ##
-##   Figure 1  : Block A main effects of 3D                        [main text]
-##   Figure S1 : Block A within Passeriformes                      [appendix]
-##   Figure S2 : Block B2, dim_bin x continuous parental care      [appendix]
+##   Figure 1  : main effects of 3D                                [main text]
+##   Figure S1 : main effects within Passeriformes                 [suppl. material]
+##   Figure S2 : 3D x continuous parental care                     [suppl. material]
 ##
 ## Needs only the model cache (output/model_results.rds, from 05_models.R) and
 ## 00_setup.R: no refitting, so figures can be restyled in seconds.
@@ -190,12 +190,12 @@ bar_legend_txt <- function(nondir = TRUE) paste0(
 bar_legend <- bar_legend_txt(TRUE)
 
 ################################################################################
-## FIGURE 1: Block A main effects ----------------------------------------------
+## FIGURE 1: main effects of 3D -----------------------------------------------
 ################################################################################
-cat("\n=== Figure 1 (Block A main effects) ===\n")
+cat("\n=== Figure 1 (main effects) ===\n")
 
-## one forest figure for a Block A-like result list (used for Fig 1 and Fig S1)
-block_a_figure <- function(res) {
+## one forest figure for a list of main-effect results (Fig 1 and Fig S1)
+main_effects_figure <- function(res) {
   sp  <- mr$specA %>% filter(in_fig)
   bin <- fig_rows(sp %>% filter(block == "ss", type == "binary"), res)
   int <- fig_rows(sp %>% filter(block == "ss", type == "gaussian"), res)
@@ -224,7 +224,7 @@ block_a_figure <- function(res) {
 }
 
 sig_lab_sig <- "one-tailed p < 0.05 (two-tailed for intensity)"
-f1 <- block_a_figure(mr$resA)
+f1 <- main_effects_figure(mr$resA)
 save_fig(f1$plot, "fig1_main_effects", width = 6.8,
          height = 0.3 + 0.35 * f1$n_panels + 0.27 * f1$n)
 write_fig_tex(
@@ -245,13 +245,13 @@ write_fig_tex(
   "fig:effects")
 
 ################################################################################
-## FIGURE S1: Block A within Passeriformes -------------------------------------
+## FIGURE S1: main effects within Passeriformes ------------------------------
 ################################################################################
 cat("\n=== Figure S1 (Passeriformes) ===\n")
 
 resP <- lapply(mr$resC[grepl("_passer$", names(mr$resC))], `[[`, "ctl")
 names(resP) <- sub("_passer$", "", names(resP))
-fS1 <- block_a_figure(resP)
+fS1 <- main_effects_figure(resP)
 save_fig(fS1$plot, "figS1_passeriformes", width = 6.8,
          height = 0.3 + 0.35 * fS1$n_panels + 0.27 * fS1$n)
 write_fig_tex(
@@ -264,7 +264,7 @@ write_fig_tex(
   "fig:passeriformes")
 
 ################################################################################
-## FIGURE S2: Block B2, dim_bin x continuous parental care ---------------------
+## FIGURE S2: 3D x continuous parental care ----------------------------------
 ################################################################################
 cat("\n=== Figure S2 (care interaction) ===\n")
 

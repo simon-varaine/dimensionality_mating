@@ -7,22 +7,18 @@
 ## 04_trees.R (trees). Runtime: ~30-40 min on a laptop (100 trees x ~70 models).
 ##
 ## Sections:
-##   A. Block A -- main (bivariate) effects of 3D, by block:     [main text]
+##   1. Main (bivariate) effects of 3D, by response group:  [main text]
 ##        sexual selection & mating system | contest | choice
-##   C. Block A with controls / on subsets                       [appendix]
-##        C2 Rensch body-size control,
-##        C4 display excl. aerial / + HWI,
-##        C5 Passeriformes only
-##   B. Block B2 -- dim_bin x continuous parental care           [appendix]
-##   D. Descriptive diagnostics quoted in the text (aerial leks)
-##
-## Analyses not in the paper (resource-sharing and intensity interactions,
-## binary care / developmental mode, flightlessness, HWI proxy) are kept in
-## R/99_exploratory.R, which run_all.R does not source.
+##   2. Main effects with controls / on subsets             [suppl. material]
+##        2a body-size control (Rensch's rule),
+##        2b display agility excluding aerial species / + hand-wing index,
+##        2c Passeriformes only
+##   3. 3D x continuous parental care                       [suppl. material]
+##   4. Descriptive diagnostic quoted in the text (aerial leks)
 ################################################################################
 
 ## Short source keys, resolved to citations in 07_tables.R (`sources`).
-## One spec row per Block A response. Columns:
+## One spec row per response. Columns:
 ##   block     : ss (sexual selection & mating system) | contest | choice
 ##   type      : gaussian (PGLS lambda) | binary (penalised phylogenetic logistic)
 ##   direction : a priori prediction for the 3D effect (none = no prediction)
@@ -74,13 +70,13 @@ fit_spec <- function(s, subset = NULL, force = FALSE, tag = "") {
 }
 
 ################################################################################
-## A. BLOCK A: MAIN (BIVARIATE) EFFECTS OF 3D --------------------------------
+## 1. MAIN (BIVARIATE) EFFECTS OF 3D -----------------------------------------
 ## response ~ dim_bin, one model per response. Predictions:
 ##   contest traits (SSD, spurs, RDP) DOWN in 3D;
 ##   choice traits (plumage, display, lekking) UP in 3D;
 ##   intensity: no directional prediction (form, not intensity).
 ################################################################################
-cat("\n########## A. BLOCK A: MAIN EFFECTS ##########\n")
+cat("\n########## 1. MAIN EFFECTS ##########\n")
 
 resA <- lapply(seq_len(nrow(specA)), function(i)
   fit_spec(specA[i, ], force = specA$separated[i]))
@@ -100,21 +96,17 @@ cat(sprintf("\nDecomposition check: beta(male) - beta(female) = %+.4f  vs  beta(
             resA$male_pl$est - resA$female_pl$est, resA$dichrom$est))
 
 ################################################################################
-## C. BLOCK A WITH CONTROLS / ON SUBSETS (appendix) --------------------------
+## 2. MAIN EFFECTS WITH CONTROLS / ON SUBSETS (supplementary material) --------
 ## Each entry: list(ref = bivariate reference, ctl = controlled/subset model,
 ## control = description). For covariate controls, `ref` is the bivariate
 ## model refitted on the same sample (species with the covariate); for subset
-## analyses, `ref` is the main Block A model on the full sample.
+## analyses, `ref` is the main-effect model on the full sample.
 ################################################################################
-cat("\n########## C. CONTROLS ##########\n")
+cat("\n########## 2. CONTROLS ##########\n")
 spec_row <- function(id) specA[specA$id == id, ]
 resC <- list()
 
-## (Sex-role reversal and polyandry, and the intensity model excluding
-##  sex-role-reversed species, were dropped from the paper: expectations and
-##  mechanism too uncertain. No C1 section.)
-
-## C2. Rensch: body-size control (+ log mean body mass) for each SSD trait
+## 2a. Rensch's rule: body-size control (+ log mean body mass) for each SSD trait
 for (v in c("ssd_mass", "ssd_tarsus", "ssd_wing", "ssd_bill", "ssd_tail")) {
   r <- run_pgls_ctrl(v, covar = "body_size_log", direction = "negative",
                      label = spec_row(v)$label, type = "gaussian", data = merged)
@@ -122,10 +114,7 @@ for (v in c("ssd_mass", "ssd_tarsus", "ssd_wing", "ssd_bill", "ssd_tail")) {
                                        ref = r$raw, ctl = r$ctl)
 }
 
-## (C3, tail dimorphism controlled for mass dimorphism, was dropped from the
-##  paper.)
-
-## C4. display agility: drop Aerial species (partial definitional overlap with
+## 2b. display agility: drop Aerial species (partial definitional overlap with
 ##     3D), and control for flight efficiency (hand-wing index)
 resC$display_noaerial <- list(
   id = "display", control = "Excluding aerial species",
@@ -138,9 +127,9 @@ r <- run_pgls_ctrl("display_num", covar = "hwi", direction = "positive",
 resC$display_hwi <- list(id = "display", control = "+ hand-wing index",
                          ref = r$raw, ctl = r$ctl)
 
-## C5. Passeriformes only: every Figure-1 response refitted within the one
+## 2c. Passeriformes only: every Figure-1 response refitted within the one
 ##     order large enough for a within-clade test (separated binaries skipped)
-cat("\n--- C5. Passeriformes only ---\n")
+cat("\n--- 2c. Passeriformes only ---\n")
 resP <- lapply(which(specA$in_fig), function(i)
   fit_spec(specA[i, ], subset = rlang::quo(order == "Passeriformes"),
            tag = " [Passeriformes]"))
@@ -150,14 +139,14 @@ for (id in names(resP))
                                         ref = resA[[id]], ctl = resP[[id]])
 
 ################################################################################
-## B. BLOCK B2: dim_bin x CONTINUOUS PARENTAL CARE (appendix) -----------------
+## 3. dim_bin x CONTINUOUS PARENTAL CARE (supplementary material) ------------
 ## trait ~ dim_bin * care_z, care_z = z-scored relative care investment of the
-## sexes (care_cont > 0 = female-biased care; see sign check in 02_build).
+## sexes (care_cont > 0 = female-biased care).
 ## Channel-switch prediction for the interaction dim_bin3D:care_z:
 ##   contest traits (SSD)                  -> negative (3D drop larger under female care)
 ##   choice traits (plumage, display, ...) -> positive (3D ornament larger under female care)
 ################################################################################
-cat("\n########## B. CONTINUOUS-CARE MODERATION (B2) ##########\n")
+cat("\n########## 3. PARENTAL-CARE INTERACTION ##########\n")
 
 specB2 <- tibble::tribble(
   ~id,          ~block,    ~response,      ~type,      ~direction, ~base,
@@ -190,14 +179,14 @@ resB2 <- lapply(seq_len(nrow(specB2)), function(i) {
 names(resB2) <- specB2$id
 
 ################################################################################
-## D. DESCRIPTIVE DIAGNOSTICS quoted in the text ------------------------------
-## The aerial lek signal is concentrated in hummingbirds (supports a Discussion
-## statement), rather than spread across families.
+## 4. DESCRIPTIVE DIAGNOSTIC quoted in the text -------------------------------
+## Aerial lekking species by family: the aerial lek signal is concentrated in
+## hummingbirds rather than spread across families (Results, Discussion).
 ################################################################################
-cat("\n########## D. DIAGNOSTICS ##########\n")
+cat("\n########## 4. DIAGNOSTICS ##########\n")
 
 aerial_lek_fam <- avo_base %>%
-  filter(primary_lifestyle == "Aerial", marc_lek == 1) %>%
+  filter(primary_lifestyle == "Aerial", marc_system == "L") %>%
   distinct(key, .keep_all = TRUE) %>%
   count(family, order, sort = TRUE)
 cat("\nAerial lekking species by family (Marcondes):\n")

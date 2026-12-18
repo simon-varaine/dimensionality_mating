@@ -1,8 +1,8 @@
 ################################################################################
 ## run_all.R
 ## Reproduces every analysis, figure and table in the manuscript
-## "Three-dimensional lifestyles are associated with reduced contest and
-##  increased display in birds".
+## "Three-dimensional lifestyles are associated with reduced contest traits and
+##  greater male ornamentation in birds".
 ##
 ## This entry point needs only:
 ##   - data-derived/analysis_data.csv  (shared in this repository)

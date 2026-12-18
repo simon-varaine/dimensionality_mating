@@ -2,8 +2,8 @@
 ## 03_load_dataset.R
 ## Read the shared analysis dataset and reconstruct the two analysis backbones
 ## used throughout:
-##   avo_base = all species                 (spurs, Marcondes, big-N dichromatism)
-##   merged   = subset where lislevand==TRUE (harem/lek, SSD, display, resource)
+##   avo_base = all species                 (mating systems, plumage, spurs, ...)
+##   merged   = subset where lislevand==TRUE (size dimorphism, display agility)
 ## This is the entry point for reproducing the analyses: it needs only
 ## data-derived/analysis_data.csv (no raw data). Requires 00_setup.R.
 ################################################################################
@@ -29,31 +29,16 @@ analysis_data <- read_csv(
     male_plumage      = col_double(),
     female_plumage    = col_double(),
     spur_hi           = col_integer(),
-    marc_poly         = col_integer(),
-    marc_lek          = col_integer(),
     marc_system       = col_character(),
     barber_ss         = col_integer(),
-    barber_srr        = col_integer(),
     barber_poly       = col_integer(),
     barber_lek        = col_integer(),
-    care_mode         = col_character(),
-    dev_pc1           = col_double(),
-    dev_chickpc1      = col_double(),
-    flightless        = col_integer(),
     allopreen         = col_integer(),
-    par_coop          = col_double(),
-    age_indep         = col_double(),
     uv_cd             = col_double(),
     care_cont         = col_double(),
     dichro_sr         = col_double(),
     lislevand         = col_logical(),
-    english_name      = col_character(),
-    mating_system     = col_integer(),
     display_num       = col_double(),
-    resource          = col_integer(),
-    harem             = col_integer(),
-    lek               = col_integer(),
-    polyandry         = col_integer(),
     ssd_mass          = col_double(),
     ssd_tarsus        = col_double(),
     ssd_wing          = col_double(),

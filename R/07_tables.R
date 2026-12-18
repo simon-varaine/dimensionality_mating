@@ -3,11 +3,11 @@
 ## Paper-ready tables, written to output/tables/ as ready-to-paste LaTeX table
 ## environments (booktabs; caption + label included) and as CSV:
 ##
-##   Table 1  : descriptive values of every Block A response by foraging
+##   Table 1  : descriptive values of every response by foraging
 ##              lifestyle (variables in rows, lifestyles in columns)  [main text]
-##   Table S1 : Block A main effects, full statistics                 [appendix]
-##   Table S2 : Block A with controls / on subsets                    [appendix]
-##   Table S3 : Block B2, dim_bin x continuous parental care          [appendix]
+##   Table S1 : main effects, full statistics                         [suppl. material]
+##   Table S2 : main effects with controls / on subsets               [suppl. material]
+##   Table S3 : 3D x continuous parental care                         [suppl. material]
 ##
 ## Needs the model cache (output/model_results.rds) and, for Table 1, the
 ## dataset (03_load_dataset.R). LaTeX requirements: booktabs only.
@@ -165,9 +165,9 @@ write_tex_table(
   csv = bind_rows(t1_csv))
 
 ################################################################################
-## TABLE S1: Block A main effects, full statistics -----------------------------
+## TABLE S1: main effects, full statistics -----------------------------------
 ################################################################################
-cat("\n=== Table S1 (Block A, full statistics) ===\n")
+cat("\n=== Table S1 (main effects, full statistics) ===\n")
 
 s1_body <- character(0); s1_csv <- list()
 for (b in block_info$block) {
@@ -222,7 +222,7 @@ write_tex_table(
   csv = bind_rows(s1_csv))
 
 ################################################################################
-## TABLE S2: Block A with controls / on subsets --------------------------------
+## TABLE S2: main effects with controls / on subsets -------------------------
 ################################################################################
 cat("\n=== Table S2 (controls) ===\n")
 
@@ -287,7 +287,7 @@ write_tex_table(
   csv = bind_rows(s2_csv))
 
 ################################################################################
-## TABLE S3: Block B2, dim_bin x continuous parental care -----------------------
+## TABLE S3: 3D x continuous parental care -----------------------------------
 ################################################################################
 cat("\n=== Table S3 (care interaction) ===\n")
 

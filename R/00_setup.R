@@ -57,18 +57,10 @@ marcondes_sheet<- "Species_data"
 path_spur      <- file.path(dir_data, "species_spur_data.csv")                      # Menezes & Palaoro 2022
 path_barber    <- file.path(dir_data, "S1_Data.xlsx")                               # Barber et al. 2024
 barber_sheet   <- "Data1 (BirdTree)"
-path_carewho   <- file.path(dir_data, "GeneralDataFrame.csv")                       # Who cares? (Dryad)
-path_devmode   <- file.path(dir_data, "evo14365-sup-0009-datasets2.xlsx")           # Cooney et al. 2021 (dev mode)
-devmode_sheet  <- 1                                                                 # first sheet (verify vs file)
-## BirdBase (care durations) set aside for now -- large/slow .xlsx; dev_pc1 covers
-## the same axis. To re-enable: pre-convert to CSV, then restore loader in 01.
-# path_birdbase  <- file.path(dir_data, "BIRDBASE v2025.1 Sekercioglu et al. Final.xlsx")
-# birdbase_sheet <- "Data"
-path_volancy   <- file.path(dir_data, "DataFileS2.xlsx")                            # Sayol et al. 2020 (volancy)
 path_allopreen <- file.path(dir_data, "arx078_suppl_kenny_esm_tables1.xlsx")        # Kenny et al. 2017
 allopreen_sheet<- "Kenny_TableS1_ESM"
 path_uvdichrom <- file.path(dir_data, "MergedCDLatSet.xlsx")                        # UV dichromatism (Villar et al. 2025, J. Zool.)
-path_sexrole   <- file.path(dir_data, "SexroleEcologyFinal.xlsx")                   # sex-role ecology (care, dichro)
+path_sexrole   <- file.path(dir_data, "SexroleEcologyFinal.xlsx")                   # Gonzalez-Voyer et al. 2022 (care, dichro)
 sexrole_sheet  <- "Data"
 
 ## --- shared analysis-ready dataset (committed to GitHub) ---------------------
@@ -91,9 +83,7 @@ DIM_LEVELS <- c("2D", "3D")
 COEF_3D    <- "dim_bin3D"
 
 ## --- data sources: short name (figures) + LaTeX citation (tables) ------------
-## `cite` uses the keys of Manuscript/Dimensionality and mating/Dimensionality_mating.bib. Sources not
-## yet in the .bib are written as plain text -- replace by \citet{key} once the
-## entry is added.
+## `cite` uses the BibTeX keys of the manuscript's reference list.
 source_info <- tibble::tribble(
   ~source,     ~short,          ~cite,
   "lislevand", "Lislevand",     "\\citet{lislevand2007avian}",
@@ -135,7 +125,7 @@ get_col <- function(df, pattern) {
 ##   - a data.frame indexed by tip_label (rownames = tree tips);
 ##   - the global object `trees` (list of 100 trees) created by 04_trees.R.
 ## Two families:
-##   .fit_binary   -> phyloglm logistic  (binary responses: harem, lek, ...)
+##   .fit_binary   -> phyloglm logistic  (binary responses: mating systems, ...)
 ##   .fit_gaussian -> phylolm lambda     (continuous responses: SSD, dichrom, ...)
 ################################################################################
 
@@ -224,16 +214,16 @@ run_pgls <- function(response, type = "gaussian",
               label, nrow(dat), length(ok), length(trees), direction))
   if (length(ok) == 0) { cat("  No tree converged.\n"); return(invisible(NULL)) }
   if (length(ok) < 80)
-    cat(sprintf("  /!\\ only %d/%d trees converged: result NOT RELIABLE",
+    cat(sprintf("  Warning: only %d/%d trees converged",
                 length(ok), length(trees)),
-        "(instability / quasi-separation); do not report.\n")
+        "(instability / quasi-separation); interpret with caution.\n")
 
   coefs <- sapply(ok, function(f) coef(f)[coef_name])
   ses   <- sapply(ok, function(f) sqrt(diag(vcov(f)))[coef_name])
   coef_mat <- do.call(rbind, lapply(ok, coef))   # all terms (e.g. covariates)
   n_btol <- if (type == "binary") sum(sapply(ok, function(f) isTRUE(f$hit_btol))) else 0L
   if (n_btol > 0)
-    cat(sprintf("  /!\\ %d/%d fits hit the btol bound (estimate driven by the bound).\n",
+    cat(sprintf("  Warning: %d/%d fits hit the btol bound (estimate driven by the bound).\n",
                 n_btol, length(ok)))
   sgn <- switch(direction, negative = -1, positive = 1,
                 none = if (mean(coefs) < 0) -1 else 1)
